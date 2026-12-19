@@ -168,9 +168,24 @@ executive and support for its flash layout.
 
 ### Banana Pi BPI-M4 Zero
 
-On Linux, build with `make clean && make bananapim4zero`. This target uses
-the H618 GPIO registers through `/dev/mem`, which must be accessible on the
-running kernel.
+On Armbian or Debian, install the build tools and clone this fork:
+
+```sh
+sudo apt update
+sudo apt install git build-essential
+git clone https://github.com/jesuslg123/picberry.git
+cd picberry
+make clean
+make bananapim4zero
+./picberry -h
+```
+
+For an existing checkout of the fork, run `git pull --ff-only` before
+building. Clean the build when switching board targets so all objects
+are rebuilt with the correct GPIO configuration.
+
+With both boards powered off, confirm the target ICSP pinout and electrical
+levels, then connect the following signals:
 
 | PIC signal | BPI-M4 Zero GPIO | 40-pin header |
 | --- | --- | --- |
@@ -181,6 +196,18 @@ running kernel.
 
 The [BPI-M4 Zero pinout](https://docs.banana-pi.org/en/BPI-M4_Zero/BananaPi_BPI-M4_Zero)
 lists these GPIOs as SPI1 pins. Ensure SPI1 and any other consumers of these
-lines are disabled before running picberry. Confirm the target ICSP pinout
-and electrical levels before connecting it, then use
-`sudo ./picberry -f pic32mk` to identify a PIC32MK.
+lines are disabled before running picberry. Power the target according to its
+board requirements and run the identification command from the checkout:
+
+```sh
+sudo ./picberry -f pic32mk
+```
+
+The target uses the H618 GPIO registers through `/dev/mem`. The running
+kernel must permit access. An error opening or mapping `/dev/mem` means
+GPIO initialization could not complete.
+
+A PIC32MK1024MCF100 should report `Device ID: 0x06201053`. With the PIC
+disconnected, the BPI-M4 Zero rev. 2 test returned `Device ID: 0x0`.
+If the PIC is connected and you see that result, check the target power,
+common ground, and ICSP wiring. PIC32MK support is limited to identification.
