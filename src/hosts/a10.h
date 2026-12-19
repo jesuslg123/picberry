@@ -20,10 +20,18 @@
  
 #include <stdint.h>
 
+#if defined(BOARD_BPI_M4_ZERO)
+// H618 PIO is at 0x0300b000. Align the mapping for 64 KiB kernels.
+#define GPIO_BASE   0x03000000
+#define OFFSET      0x0000b000
+#define BLOCK_SIZE  0x0000c000
+#else
 #define SW_PORTC_IO_BASE  	0x01c20800
 #define GPIO_BASE		  	0x01c20000
 #define OFFSET			  	0x00000800
 #define BLOCK_SIZE			0x00002000
+
+#endif
 
 /* PORT OFFSETs */
 #define PA  0x00
@@ -50,7 +58,11 @@
 #define GPIO_LEV(g)   (*(volatile uint32_t*)((volatile char*)gpio+OFFSET+(g>>8)+SET) >> (int)(g&0xFF)) & 0x1
 
 /* default GPIO <-> PIC connections */
-#if defined(BOARD_BPI_M2_ZERO)
+#if defined(BOARD_BPI_M4_ZERO)
+#define DEFAULT_PIC_CLK    ((PH<<8)|6)  /* PGC - pin 23 */
+#define DEFAULT_PIC_DATA   ((PH<<8)|7)  /* PGD - pin 19 */
+#define DEFAULT_PIC_MCLR   ((PH<<8)|8)  /* MCLR - pin 21 */
+#elif defined(BOARD_BPI_M2_ZERO)
 #define DEFAULT_PIC_CLK    ((PA<<8)|1)  /* PGC - CON2 pin 11 */
 #define DEFAULT_PIC_DATA   ((PA<<8)|0)  /* PGD - CON2 pin 13 */
 #define DEFAULT_PIC_MCLR   ((PA<<8)|3)  /* MCLR - CON2 pin 15 */

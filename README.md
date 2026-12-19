@@ -165,3 +165,22 @@ identification with `sudo ./picberry -f pic32mk`. The PIC32MK1024MCF100
 should report Device ID `0x06201053`. PIC32MK currently supports
 identification only. Flash operations require the PIC32MK programming
 executive and support for its flash layout.
+
+### Banana Pi BPI-M4 Zero
+
+On Linux, build with `make clean && make bananapim4zero`. This target uses
+the H618 GPIO registers through `/dev/mem`, which must be accessible on the
+running kernel.
+
+| PIC signal | BPI-M4 Zero GPIO | 40-pin header |
+| --- | --- | --- |
+| PGC | PH6 | 23 |
+| PGD | PH7 | 19 |
+| MCLR | PH8 | 21 |
+| GND | Ground | 25 |
+
+The [BPI-M4 Zero pinout](https://docs.banana-pi.org/en/BPI-M4_Zero/BananaPi_BPI-M4_Zero)
+lists these GPIOs as SPI1 pins. Ensure SPI1 and any other consumers of these
+lines are disabled before running picberry. Confirm the target ICSP pinout
+and electrical levels before connecting it, then use
+`sudo ./picberry -f pic32mk` to identify a PIC32MK.
