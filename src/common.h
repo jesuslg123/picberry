@@ -21,7 +21,7 @@
 #ifndef COMMON_H_
 #define COMMON_H_
 
-#if defined(BOARD_A10)
+#if defined(BOARD_A10) || defined(BOARD_BPI_M2_ZERO)
 #include "hosts/a10.h"
 #elif defined(BOARD_RPI)
 #include "hosts/rpi.h"

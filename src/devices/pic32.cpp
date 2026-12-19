@@ -247,7 +247,7 @@ uint32_t pic32::XferData(uint8_t length, uint32_t iData){
 	
 	// iData, LSb first, with TMS=0
 	for(i=0; i < length-1; i++)
-		oData |= Data4Phase((iData >> i), 0) << (i+1);
+		oData |= uint32_t(Data4Phase((iData >> i), 0)) << (i+1);
 	
 	// iData MSb with TMS=1
 	Data4Phase((iData >> i), 1);
@@ -491,6 +491,10 @@ void pic32::download_pe(vector<uint32_t> pe_pointer){
 }
 
 bool pic32::setup_pe(void){
+    // PIC32MK identification uses MTAP directly until RIPE_15a is integrated.
+    if (subfamily == SF_PIC32MK)
+        return true;
+
 	
 	if(!check_device_status()){
         cerr << "Timeout occurred checking device status!" << endl;
@@ -511,7 +515,6 @@ bool pic32::setup_pe(void){
 			download_pe(pic32_pemx3);
 			break;
 		case SF_PIC32MZ:
-		case SF_PIC32MK:
 			download_pe(pic32_pemz);
 			break;
 		default:
@@ -526,25 +529,31 @@ bool pic32::read_device_id(void){
 	
 	bool found = false;
 	
-	SendCommand(ETAP_FASTDATA);
-	XferFastData4P(PE_CMD_READ | 0x01);
-	
-	switch(subfamily){
-		case SF_PIC32MX1:
-		case SF_PIC32MX2:
-		case SF_PIC32MX3:
-			XferFastData4P(0x1F80F220);
-			break;
-		case SF_PIC32MZ:
-		case SF_PIC32MK:
-			XferFastData4P(0x1F800020);
-			break;
-		default:
-			XferFastData4P(0x1F80F220);
-			break;
-	}
-	GetPEResponse();
-	rxp = GetPEResponse();
+    if (subfamily == SF_PIC32MK) {
+        SetMode(6, 0b011111);
+        SendCommand(MTAP_SW_MTAP);
+        SendCommand(MTAP_IDCODE);
+        rxp = XferData(32, 0);
+    } else {
+		SendCommand(ETAP_FASTDATA);
+		XferFastData4P(PE_CMD_READ | 0x01);
+
+		switch(subfamily){
+			case SF_PIC32MX1:
+			case SF_PIC32MX2:
+			case SF_PIC32MX3:
+				XferFastData4P(0x1F80F220);
+				break;
+			case SF_PIC32MZ:
+				XferFastData4P(0x1F800020);
+				break;
+			default:
+				XferFastData4P(0x1F80F220);
+				break;
+		}
+		GetPEResponse();
+		rxp = GetPEResponse();
+    }
 	device_id = (rxp & 0x0FFFFFFF);
 	device_rev = (uint16_t)(rxp >> 28);
 	
@@ -572,7 +581,7 @@ bool pic32::read_device_id(void){
 			bootsize = 0x00003000;
 			break;
 		case SF_PIC32MK:
-			rowsize  = 2048;
+			rowsize  = 512;
 			bootsize = 0x00005000;
 			break;
 		case SF_PIC32MZ:

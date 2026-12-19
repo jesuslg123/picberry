@@ -18,6 +18,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
  
+#include <stdint.h>
+
 #define SW_PORTC_IO_BASE  	0x01c20800
 #define GPIO_BASE		  	0x01c20000
 #define OFFSET			  	0x00000800
@@ -40,14 +42,21 @@
 #define PULL        0x1C
 
 /* GPIO setup macros. Always use GPIO_IN(x) before using GPIO_OUT(x) */
-#define GPIO_IN(g)    *(int*)((char*)gpio+OFFSET+(g>>8)+(((int)(g&0xFF)/8)*4)) &= ~(0x07<<(((int)(g&0xFF)%8)*4))
-#define GPIO_OUT(g)   *(int*)((char*)gpio+OFFSET+(g>>8)+(((int)(g&0xFF)/8)*4)) |= (0x01<<(((int)(g&0xFF)%8)*4))
+#define GPIO_IN(g)    *(volatile uint32_t*)((volatile char*)gpio+OFFSET+(g>>8)+(((int)(g&0xFF)/8)*4)) &= ~(0x07<<(((int)(g&0xFF)%8)*4))
+#define GPIO_OUT(g)   *(volatile uint32_t*)((volatile char*)gpio+OFFSET+(g>>8)+(((int)(g&0xFF)/8)*4)) |= (0x01<<(((int)(g&0xFF)%8)*4))
 
-#define GPIO_SET(g)   *(int*)((char*)gpio+OFFSET+(g>>8)+SET) |= 1<<(int)(g&0xFF)
-#define GPIO_CLR(g)   *(int*)((char*)gpio+OFFSET+(g>>8)+SET) &= ~(1<<(int)(g&0xFF))
-#define GPIO_LEV(g)   (*(int*)((char*)gpio+OFFSET+(g>>8)+SET) >> (int)(g&0xFF)) & 0x1
+#define GPIO_SET(g)   *(volatile uint32_t*)((volatile char*)gpio+OFFSET+(g>>8)+SET) |= 1<<(int)(g&0xFF)
+#define GPIO_CLR(g)   *(volatile uint32_t*)((volatile char*)gpio+OFFSET+(g>>8)+SET) &= ~(1<<(int)(g&0xFF))
+#define GPIO_LEV(g)   (*(volatile uint32_t*)((volatile char*)gpio+OFFSET+(g>>8)+SET) >> (int)(g&0xFF)) & 0x1
 
 /* default GPIO <-> PIC connections */
+#if defined(BOARD_BPI_M2_ZERO)
+#define DEFAULT_PIC_CLK    ((PA<<8)|1)  /* PGC - CON2 pin 11 */
+#define DEFAULT_PIC_DATA   ((PA<<8)|0)  /* PGD - CON2 pin 13 */
+#define DEFAULT_PIC_MCLR   ((PA<<8)|3)  /* MCLR - CON2 pin 15 */
+#else
 #define DEFAULT_PIC_CLK    (int)((PB<<8)|15)   /* PGC - Output - PB15 */
 #define DEFAULT_PIC_DATA   (int)((PB<<8)|17)   /* PGD - I/O - PB17 */
 #define DEFAULT_PIC_MCLR   (int)((PI<<8)|15)   /* MCLR - Output - PB12 */
+
+#endif

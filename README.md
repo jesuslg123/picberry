@@ -152,3 +152,16 @@ picberry is released under the GPLv3 license; for full license see the `LICENSE`
 The Microchip name and logo, PIC, In-Circuit Serial Programming, ICSP are registered trademarks of Microchip Technology Incorporated in the U.S.A. and other countries.
 
 Raspberry Pi is a trademark of The Raspberry Pi Foundation.
+
+### Banana Pi BPI-M2 Zero and PIC32MK
+
+On the Banana Pi, build with `make clean && make bananapim2zero`. This target
+uses the Allwinner GPIO backend and defaults to PGC on PA1 (CON2 pin 11),
+PGD on PA0 (pin 13), and MCLR on PA3 (pin 15). These pins must be available
+as GPIO. Connect the target ground to a CON2 ground pin.
+
+After confirming the target ICSP pinout and electrical levels, request
+identification with `sudo ./picberry -f pic32mk`. The PIC32MK1024MCF100
+should report Device ID `0x06201053`. PIC32MK currently supports
+identification only. Flash operations require the PIC32MK programming
+executive and support for its flash layout.

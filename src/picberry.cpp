@@ -187,6 +187,17 @@ int main(int argc, char *argv[])
         setvbuf(stdout, NULL, _IONBF, 1024);
     }
 
+    if (family && strcmp(family, "pic32mk") == 0 &&
+        function != FXN_NULL && function != FXN_RESET && function != FXN_SERVER) {
+        cerr << "PIC32MK currently supports Device ID only." << endl;
+        return 1;
+    }
+    if (family && strncmp(family, "pic32", 5) == 0 &&
+        (function & FXN_WRITE) && flags.boot_only) {
+        cerr << "PIC32 boot-only write requires a selective erase implementation." << endl;
+        return 1;
+    }
+
     /* If required, setup log file redirecting stdout */
     if(log){
         cout << "picberry PIC Programmer v" << VERSION << " - Output to log file." << endl;
@@ -547,7 +558,7 @@ void server_mode(int port){
     pbserver.sin_port = htons(port);              /* server port */
     
      /* Bind the server socket */      
-    if (bind(serversock, (struct sockaddr *) &pbserver, sizeof(pbserver)) < 0) {
+    if (::bind(serversock, (struct sockaddr *) &pbserver, sizeof(pbserver)) < 0) {
        cerr << "Failed to bind the server socket";
        exit(1);
     }
@@ -677,12 +688,20 @@ void server_mode(int port){
                     }
                     break;
                 case SRV_BLANKCHECK:
+                    if (current_family == SRV_FAM_PIC32MK) {
+                        fprintf(stdout, "@ERR");
+                        break;
+                    }
                     if(program_mode){
                         cerr << "[CMD] Blank Check" << endl;
                         pic->blank_check();
                     }
                     break;
                 case SRV_READ:
+                    if (current_family == SRV_FAM_PIC32MK) {
+                        fprintf(stdout, "@ERR");
+                        break;
+                    }
                     if(program_mode){
                         cerr << "[CMD] Read" << endl;
                         pic->read((char *)"/var/tmp/tmpr.hex", 0, 0);
@@ -690,6 +709,10 @@ void server_mode(int port){
                     }
                     break;
                 case SRV_WRITE:
+                    if (current_family == SRV_FAM_PIC32MK) {
+                        fprintf(stdout, "@ERR");
+                        break;
+                    }
                     if(program_mode){
                         cerr << "[CMD] Write" << endl;
                         if(receive_file(clientsock, (char *)"/var/tmp/tmpw.hex")){
@@ -701,6 +724,10 @@ void server_mode(int port){
                     }
                     break;
                 case SRV_ERASE:
+                    if (current_family == SRV_FAM_PIC32MK) {
+                        fprintf(stdout, "@ERR");
+                        break;
+                    }
                     if(program_mode){
                         cerr << "[CMD] Erase" << endl;
                         pic->bulk_erase();
